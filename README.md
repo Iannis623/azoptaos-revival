@@ -1,6 +1,6 @@
 # Azoptaos Revival
 
-**[Download the full Windows game ZIP](https://github.com/Iannis623/azoptaos-revival/releases/download/v0.1.0-playtest/Azoptaos-Revival-Windows-Full.zip)** · **[Download the full Linux game ZIP](https://github.com/Iannis623/azoptaos-revival/releases/download/v0.1.0-playtest/Azoptaos.Multiplayer.-.Classic.Interface.zip)** · [Release notes](https://github.com/Iannis623/azoptaos-revival/releases/tag/v0.1.0-playtest)
+**[Download the full Windows game ZIP](https://github.com/Iannis623/azoptaos-revival/releases/download/v0.1.0-playtest/Azoptaos-Revival-Windows-Full.zip)** · **[Download the full Linux game ZIP](https://github.com/Iannis623/azoptaos-revival/releases/download/v0.1.0-playtest/Azoptaos.Multiplayer.-.Classic.Interface.zip)** · [Release notes](https://github.com/Iannis623/azoptaos-revival/releases/tag/v0.1.0-playtest) · [Screenshots](#screenshots)
 
 An unofficial community revival of **Azoptaos 1.6** with player-hosted worlds, an in-game server browser, and Direct Join.
 
@@ -22,6 +22,16 @@ Already have the game extracted? You can add Windows hosting to that folder with
 ## Play on Linux
 
 Extract the full Linux game ZIP and run `bash 'Play Azoptaos.sh'` from the extracted folder. See the included `Read me.md` for dependencies, hosting, and setup.
+
+## Screenshots
+
+| Server browser | Host Server |
+| --- | --- |
+| ![Server browser with search, filters, player counts, and Join buttons](screenshots/server-browser.png) | ![Host Server setup with world name, IPv4 fields, and publishing controls](screenshots/host-server.png) |
+
+| Direct Join | Multiplayer playtest |
+| --- | --- |
+| ![Direct Join prompt for the host’s IPv4 address](screenshots/direct-join.png) | ![Two players and their chat in a snowy Azoptaos world](screenshots/multiplayer.png) |
 
 ## Build from source
 

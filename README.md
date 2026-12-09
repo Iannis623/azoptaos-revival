@@ -1,5 +1,7 @@
 # Azoptaos Revival
 
+**[Download the full game ZIP](https://github.com/Iannis623/azoptaos-revival/releases/download/v0.1.0-playtest/Azoptaos.Multiplayer.-.Classic.Interface.zip)** · [Release notes](https://github.com/Iannis623/azoptaos-revival/releases/tag/v0.1.0-playtest)
+
 An unofficial community revival of **Azoptaos 1.6** with player-hosted worlds, an in-game server browser, and Direct Join.
 
 - **Play!** lists published worlds, player counts, and ping, with search, filters, and refresh.

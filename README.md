@@ -1,6 +1,6 @@
 # Azoptaos Revival
 
-**[Download the full game ZIP](https://github.com/Iannis623/azoptaos-revival/releases/download/v0.1.0-playtest/Azoptaos.Multiplayer.-.Classic.Interface.zip)** · [Release notes](https://github.com/Iannis623/azoptaos-revival/releases/tag/v0.1.0-playtest)
+**[Download the full game ZIP](https://github.com/Iannis623/azoptaos-revival/releases/download/v0.1.0-playtest/Azoptaos.Multiplayer.-.Classic.Interface.zip)** · **[Download the Windows launcher ZIP](https://github.com/Iannis623/azoptaos-revival/releases/download/v0.1.0-playtest/Azoptaos-Revival-Windows-Launcher.zip)** · [Release notes](https://github.com/Iannis623/azoptaos-revival/releases/tag/v0.1.0-playtest)
 
 An unofficial community revival of **Azoptaos 1.6** with player-hosted worlds, an in-game server browser, and Direct Join.
 
@@ -9,7 +9,20 @@ An unofficial community revival of **Azoptaos 1.6** with player-hosted worlds, a
 - **Direct Join** accepts a host IPv4 address and UDP ports.
 - The browser and hosting screens use the classic Azoptaos interface.
 
-## Get started
+## Play on Windows
+
+1. Extract the full game ZIP on Windows 10 or 11 (64-bit).
+2. Extract the Windows launcher ZIP into the extracted **Azoptaos Multiplayer - Classic Interface** folder. Put `Play Azoptaos on Windows.cmd` and the `windows` folder next to the existing `game` folder.
+3. Double-click **Play Azoptaos on Windows.cmd**. The first launch prepares a separate game copy and uses the included Python runtime.
+4. Open **Play! → Direct Join** and enter the host’s IPv4 address, login UDP port `40010`, and world UDP port `40000`. To browse published worlds, put your shared directory URL in `directory.url` next to the launcher.
+
+Windows clients can join Linux hosts. **Host Server** requires the Linux launcher.
+
+## Play on Linux
+
+Extract the full game ZIP and run `bash 'Play Azoptaos.sh'` from the extracted folder. See the included `Read me.md` for dependencies, hosting, and setup.
+
+## Build from source
 
 Use Linux x86-64 with Steam’s Proton Experimental, Bash, Python 3.10 or later, Bubblewrap, and `flock`. Building requires GCC and GNU binutils. Hosting also requires a C++ compiler, Git, and GNU patch.
 
@@ -43,7 +56,7 @@ An optional FRP relay can carry the game's two UDP streams. Install [FRP v0.72.0
 
 ## Source and credits
 
-- `support/` contains the Linux launcher code, directory, and native browser patch.
+- `support/` contains the launcher code, directory, and native browser patch.
 - `server/kito.patch` adapts [KITO](https://github.com/kitogit/KITO) for the Azoptaos 1.6 multiplayer protocol and self-hosted worlds.
 - `tools/` contains the local game importer and build entry point.
 

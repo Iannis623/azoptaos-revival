@@ -1,0 +1,317 @@
+--- a/src/server/LoginServer/LoginServer.cpp
++++ b/src/server/LoginServer/LoginServer.cpp
+@@ -1,6 +1,11 @@
+ #include "LoginServer.h"
+ #include "RakNetworkFactory.h"
+ #include <thread>
++#include <map>
++#include <cstring>
++#ifndef _WIN32
++#include <unistd.h>
++#endif
+ 
+ // Get current date/time, format is YYYY-MM-DD.HH:mm:ss
+ const std::string currentDateTime() {
+@@ -74,17 +79,23 @@
+ 	if (!alive)
+ 		return false;
+ 	puts("Starting server");
+-	SocketDescriptor socketDescriptor(MAIN_SERVER_PORT,0);
++	const char *hostAddress = std::getenv("KITO_HOST_ADDRESS");
++	SocketDescriptor socketDescriptor(MAIN_SERVER_PORT, hostAddress ? hostAddress : "127.0.0.1");
+ 	bool b = server->Startup(MAX_CLIENTS, 30, &socketDescriptor, 1);
+ 	server->SetMaximumIncomingConnections(MAX_CLIENTS);
+-	if (b)
+-		puts("Server started, waiting for connections.");
+-	else
++	if (!b)
+ 	{
+ 		puts("Server failed to start.  Terminating.");
+ 		return false;
+ 	}
+ 	server->SetOccasionalPing(true);
++	if (const char *listing = std::getenv("KITO_PUBLIC_LISTING"))
++	{
++		const size_t length = std::strlen(listing);
++		if (length > 0 && length <= 320)
++			server->SetOfflinePingResponse(listing, static_cast<unsigned int>(length));
++	}
++	puts("Server started, waiting for connections.");
+ 	printf("Max players allowed: %i\n", MAX_CLIENTS);
+ 
+ 	dayTime = 500;
+@@ -98,6 +109,12 @@
+ }
+ void ServerManager::runLoop()
+ {
++    const char *bindAddress = std::getenv("KITO_HOST_ADDRESS");
++    SystemAddress worldAddress;
++    worldAddress.SetBinaryAddress(bindAddress ? bindAddress : "127.0.0.1");
++    worldAddress.port = SERVER_PORT;
++    std::map<std::string, std::pair<short, time_t> > pendingWorldEntries;
++
+ 	//char message[512]="";
+ 	string message="";
+ 
+@@ -136,8 +153,38 @@
+ 			// We got a packet, get the identifier with our handy function
+ 			const unsigned char packetIdentifier = GetPacketIdentifier(p);
+ 
+-			// Check if this is a network message packet
+-			switch (packetIdentifier)
++            const bool fromWorld = p->systemAddress == worldAddress;
++            // These packets belong to this instance's paired world service.
++            switch (packetIdentifier)
++            {
++                case ID_IMASERVER:
++                case ID_TOKENCONNECTED:
++                case ID_TOKENDISCONNECTED:
++                case ID_GODSPEAK:
++                case ID_ITEMSTASH:
++                case ID_ITEMEQUIP:
++                case ID_ITEMUNEQUIP:
++                case ID_UPDATEHP:
++                case ID_UPDATESKILLS:
++                case ID_UPDATEPET:
++                case ID_VIOLATION:
++                case ID_KICK:
++                    if (!fromWorld)
++                    {
++                        server->DeallocatePacket(p);
++                        p = server->Receive();
++                        continue;
++                    }
++                    break;
++            }
++            const auto ownsLogin = [this, p](const char *name) {
++                const std::string username = toLowerCase(name);
++                for (const auto &session : loginSession)
++                    if (session.second == p->systemAddress && session.first == username) return true;
++                return false;
++            };
++
++            switch (packetIdentifier)
+ 			{
+ 				case ID_NEW_INCOMING_CONNECTION:
+ 					{
+@@ -175,7 +222,14 @@
+ 						StringCompressor::Instance()->DecodeString(tUsername, 16, &tReceiveBit);
+ 						tReceiveBit.Read(tCharIndex);
+ 
+-						const OwnerToken tToken = assignToken(tAdd,getServerID(p->systemAddress),tUsername,tCharIndex);
++                        auto pending = pendingWorldEntries.find(toLowerCase(tUsername));
++                        OwnerToken tToken = 0;
++                        if (pending != pendingWorldEntries.end() && pending->second.first == tCharIndex
++                            && pending->second.second >= time(NULL))
++                        {
++                            tToken = assignToken(tAdd, getServerID(p->systemAddress), tUsername, tCharIndex);
++                            if (tToken) pendingWorldEntries.erase(pending);
++                        }
+ 
+ 						if(tToken==0)
+ 						{
+@@ -620,6 +674,7 @@
+ 						short tIndex = 0;
+ 						tReceiveBit.Read(tMessage);
+ 						StringCompressor::Instance()->DecodeString(tUsername, 16, &tReceiveBit);
++                        if (!ownsLogin(tUsername)) break;
+ 						tReceiveBit.Read(tIndex);
+ 
+ 						bool tLoadSuccess = false;
+@@ -740,6 +795,14 @@
+ 							if (tHasPet)StringCompressor::Instance()->EncodeString(tPet, 32, &tBitStream);
+ 						}
+ 
++                        if (tLoadSuccess)
++                        {
++                            const time_t now = time(NULL);
++                            for (auto it = pendingWorldEntries.begin(); it != pendingWorldEntries.end();)
++                                if (it->second.second < now) it = pendingWorldEntries.erase(it);
++                                else ++it;
++                            pendingWorldEntries[toLowerCase(tUsername)] = std::make_pair(tIndex, now + 60);
++                        }
+ 						server->Send(&tBitStream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 1, p->systemAddress, false);
+ 
+ 						if(showTraffic)
+@@ -759,6 +822,7 @@
+ 						char tData[512] = "";
+ 						tReceiveBit.Read(tMessage);
+ 						StringCompressor::Instance()->DecodeString(tUsername, 16, &tReceiveBit);
++                        if (!ownsLogin(tUsername)) break;
+ 						StringCompressor::Instance()->DecodeString(tName, 32, &tReceiveBit);
+ 						StringCompressor::Instance()->DecodeString(tData, 512, &tReceiveBit);
+ 
+@@ -845,6 +909,7 @@
+ 						short tIndex = 0;
+ 						tReceiveBit.Read(tMessage);
+ 						StringCompressor::Instance()->DecodeString(tUsername, 16, &tReceiveBit);
++                        if (!ownsLogin(tUsername)) break;
+ 						tReceiveBit.Read(tIndex);
+ 
+ 						string tName = "";
+@@ -906,6 +971,7 @@
+ 						char tData[512] = "";
+ 						tReceiveBit.Read(tMessage);
+ 						StringCompressor::Instance()->DecodeString(tUsername, 16, &tReceiveBit);
++                        if (!ownsLogin(tUsername)) break;
+ 						tReceiveBit.Read(tIndex);
+ 						StringCompressor::Instance()->DecodeString(tData, 512, &tReceiveBit);
+ 
+@@ -1429,10 +1495,13 @@
+ }
+ const string ServerManager::getFilename(const char *name, const char *fileExtension, bool replaceSpaces, bool replaceUnderscores)
+ {
+-	//Get first character to determine folder
++    if (!name || !*name) return "";
++    for (const unsigned char *ch = reinterpret_cast<const unsigned char *>(name); *ch; ++ch)
++        if (*ch < 32 || *ch == 127 || *ch == '/' || *ch == '\\' || *ch == ':') return "";
++    // Get first character to determine folder.
+ 	string firstChar = "0";
+ 	string cname;
+-	if(strlen(name)>0 && name[0]>='A' && name[0]<='z')
++	if ((name[0] >= 'A' && name[0] <= 'Z') || (name[0] >= 'a' && name[0] <= 'z'))
+ 	{
+ 		firstChar[0] = name[0];
+ 		if(name[0]>='a')
+@@ -2180,7 +2249,7 @@
+ {
+ 	char input[512] = "";
+ 	printf("Enter Ping range with space between (low high): ");
+-	gets_s(input);
++	if (!std::fgets(input, sizeof(input), stdin)) return;
+ 	const vector<string> tPart = tokenize(string(input), " \n");
+ 	if (tPart.size()>0)lowPing = atoi(tPart[0].c_str());
+ 	if (tPart.size()>1)highPing = atoi(tPart[1].c_str());
+@@ -2192,7 +2261,7 @@
+ {
+ 	char input[512] = "";
+ 	printf("Enter ServerID to Ping: ");
+-	gets_s(input);
++	if (!std::fgets(input, sizeof(input), stdin)) return;
+ 	const string tInput = input;
+ 	const int tID = atoi(tInput.c_str());
+ 	serversListMutex.Lock();
+--- a/src/server/GameServer/GameServer.cpp
++++ b/src/server/GameServer/GameServer.cpp
+@@ -2,6 +2,8 @@
+ #include "MagixNetworkDefines.h"
+ #include "RakNetworkFactory.h"
+ #include <thread>
++#include <chrono>
++#include <cstdio>
+ 
+ using namespace RakNet;
+ 
+@@ -90,11 +92,9 @@
+ 	bootlist.clear();
+ 	alive = true;
+ 
+-	//if(!readIPs())
+-	//{
+-		broadcastAdd = MAIN_SERVER_IP;
+-		mainServerInitAdd = "127.0.0.1";//MAIN_SERVER_IP;
+-	//}
++	const char *hostAddress = std::getenv("KITO_HOST_ADDRESS");
++	broadcastAdd = hostAddress ? hostAddress : "127.0.0.1";
++	mainServerInitAdd = broadcastAdd;
+ }
+ ServerManager::~ServerManager()
+ {
+@@ -118,7 +118,8 @@
+ 	mainServerAdd = UNASSIGNED_SYSTEM_ADDRESS;
+ 	if(sleepTime>0)RakSleep(sleepTime);
+ 	if(!hideText)puts("Starting server");
+-	SocketDescriptor socketDescriptor(SERVER_PORT,0);
++	const char *hostAddress = std::getenv("KITO_HOST_ADDRESS");
++	SocketDescriptor socketDescriptor(SERVER_PORT, hostAddress ? hostAddress : "127.0.0.1");
+ 	if (!server->Startup(MAX_CLIENTS, 30, &socketDescriptor, 1))
+ 	{
+ 		if (!hideText)puts("Server failed to start.  Terminating.");
+@@ -147,13 +148,30 @@
+ }
+ void ServerManager::runLoop()
+ {
+-	//string message="";
++	using Clock = std::chrono::steady_clock;
++	auto nextPopulation = Clock::now();
++	const char *publish = std::getenv("KITO_PUBLISH_POPULATION");
++	const bool publishPopulation = publish && *publish == '1';
+ 
+ 	// Loop for input
+ 	while (alive)
+ 	{
+ 		// This sleep keeps RakNet responsive
+ 		RakSleep(30);
++		const auto now = Clock::now();
++		if (publishPopulation && hasBegun && now >= nextPopulation)
++		{
++			int players = 0;
++			for (int slot = 0; slot < MAX_CLIENTS; ++slot)
++				if (clientIsMine[slot] && !clientName[slot].empty())
++					++players;
++			// The world and login service each reserve one RakNet peer for the other.
++			char status[64];
++			const int size = std::snprintf(status, sizeof(status), "AZOPTAOS-POP/1\n%d\n%d",
++			                              players, MAX_CLIENTS - 1);
++			server->SetOfflinePingResponse(status, static_cast<unsigned int>(size));
++			nextPopulation = now + std::chrono::seconds(1);
++		}
+ 
+ 		//updateMemCheck(doUpdate);
+ 		//if(doUpdate)break;
+@@ -194,8 +212,31 @@
+ 			PacketPriority tPacketPriority = NUMBER_OF_PRIORITIES;
+ 			PacketReliability tPacketReliability = NUMBER_OF_RELIABILITIES;
+ 			char tOrderingChannel = 9;
+-			// Check if this is a network message packet
+-			switch (packetIdentifier)
++            // This build hosts one world per login service; a public game client
++            // is never a cluster peer or a source of server control messages.
++            switch (packetIdentifier)
++            {
++                case ID_IMASERVER:
++                case ID_REQUESTPLAYERDATA:
++                case ID_PLAYERDATA:
++                case ID_FORCELOGOUT:
++                case ID_PLAYERDISCONNECTED:
++                case ID_SERVERLIST:
++                case ID_SERVERCONNECTED:
++                case ID_MAINTENANCE:
++                case ID_SERVERUPDATE:
++                case ID_KICK:
++                case ID_GODSPEAK:
++                    if (p->systemAddress != mainServerAdd)
++                    {
++                        server->DeallocatePacket(p);
++                        p = server->Receive();
++                        continue;
++                    }
++                    break;
++            }
++
++            switch (packetIdentifier)
+ 			{
+ 				case ID_CONNECTION_REQUEST_ACCEPTED:
+ 					{
+diff --git a/deps/RakNet-3.25/Source/BitStream.h b/deps/RakNet-3.25/Source/BitStream.h
+index cc3f174..f290fbf 100644
+--- a/deps/RakNet-3.25/Source/BitStream.h
++++ b/deps/RakNet-3.25/Source/BitStream.h
+@@ -1538,7 +1538,7 @@ namespace RakNet
+ 			y=0.0;
+ 		else
+ 		{
+-			ReadCompressed((float)cy);
++			ReadCompressed(cy);
+ 			y=cy;
+ 			//Read(sy);
+ 			//y=((float)sy / 32767.5f - 1.0f);
+@@ -1555,7 +1555,7 @@ namespace RakNet
+ 			//		return false;
+ 
+ 			//	z=((float)sz / 32767.5f - 1.0f);
+-			if (!ReadCompressed((float)cz))
++			if (!ReadCompressed(cz))
+ 				return false;
+ 			z=cz;
+ 		}

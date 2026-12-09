@@ -1,10 +1,11 @@
 """Pass commands and status between the native Play screen and its launcher."""
 
-import fcntl
+import os
 import struct
 import sys
 from threading import Event, Lock, Thread
 
+from runtime import write_atomic
 from tunnel import PORTS
 
 
@@ -30,7 +31,10 @@ class InGameHost:
 
     def __enter__(self):
         self.request.unlink(missing_ok=True)
-        self.report(IDLE, 'Server is stopped')
+        if os.name == 'nt':
+            self.report(ERROR, 'Hosting is available through the Linux launcher.')
+        else:
+            self.report(IDLE, 'Server is stopped')
         self.watcher.start()
         return self
 
@@ -49,10 +53,8 @@ class InGameHost:
                 self.stop.set()
             if self.stop.is_set() and state == RUNNING:
                 return
-            temporary = self.status.with_suffix('.tmp')
-            temporary.write_bytes(STATUS.pack(
+            write_atomic(self.status, STATUS.pack(
                 state, bind.encode('ascii'), PORTS['login'], PORTS['world'], encode(message), encode(share)))
-            temporary.replace(self.status)
 
     def watch(self):
         try:
@@ -75,13 +77,15 @@ class InGameHost:
         running = self.worker is not None and self.worker.is_alive()
         if command == 2 and running:
             self.report(STOPPING, 'Stopping server...')
-        if command == 1 and not running:
+        if command == 1 and not running and os.name != 'nt':
             self.stop.clear()
             self.report(STARTING, 'Starting server...')
             self.worker = Thread(target=self.start, args=(publish, name, bind, public))
             self.worker.start()
 
     def start(self, publish, name, bind, public):
+        import fcntl
+
         def decode(field):
             return field.split(b'\0', 1)[0].decode('ascii').strip()
 

@@ -4,6 +4,20 @@ import subprocess
 import time
 
 
+def write_atomic(target, contents):
+    temporary = target.with_suffix('.tmp')
+    temporary.write_bytes(contents)
+    for attempt in range(10):
+        try:
+            temporary.replace(target)
+            return
+        except PermissionError as error:
+            # The Windows client briefly holds the snapshot open without delete sharing.
+            if getattr(error, 'winerror', None) not in (5, 32, 33) or attempt == 9:
+                raise
+            time.sleep(0.02)
+
+
 def wait_for(process, log, message, stop):
     deadline = time.monotonic() + 15
     while time.monotonic() < deadline:
@@ -45,13 +59,17 @@ def start_server(stack, bundle, state, address, name, ready, advertisement='', p
 
 def start_client(stack, proton, player):
     env = dict(os.environ)
-    env.update(HOME=str(player / 'home'), WINEPREFIX=str(player / 'prefix'),
-               XDG_CACHE_HOME=str(player / 'cache'), XDG_CONFIG_HOME=str(player / 'config'),
-               XDG_DATA_HOME=str(player / 'data'), WINEDEBUG='-all',
-               WINEDLLPATH=f'{proton}/lib/vkd3d:{proton}/lib/wine')
+    game = player / 'game'
+    if proton is None:
+        command = [str(game / 'Azoptaos.exe')]
+    else:
+        command = [str(proton / 'bin' / 'wine'), 'Azoptaos.exe']
+        env.update(HOME=str(player / 'home'), WINEPREFIX=str(player / 'prefix'),
+                   XDG_CACHE_HOME=str(player / 'cache'), XDG_CONFIG_HOME=str(player / 'config'),
+                   XDG_DATA_HOME=str(player / 'data'), WINEDEBUG='-all',
+                   WINEDLLPATH=f'{proton}/lib/vkd3d:{proton}/lib/wine')
     output = stack.enter_context((player / 'client.log').open('w'))
-    process = subprocess.Popen([str(proton / 'bin' / 'wine'), 'Azoptaos.exe'],
-                               cwd=player / 'game', env=env, stdout=output, stderr=subprocess.STDOUT)
-    stack.callback(process.terminate)
+    process = subprocess.Popen(command, cwd=game, env=env, stdout=output, stderr=subprocess.STDOUT)
+    stack.callback(stop_server, process)
     print(f'Client process {process.pid} started in {player}', flush=True)
     return process

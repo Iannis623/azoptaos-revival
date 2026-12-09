@@ -11,6 +11,7 @@ import signal
 import struct
 from subprocess import TimeoutExpired
 import sys
+from tempfile import TemporaryDirectory
 from threading import Event
 import time
 import unicodedata
@@ -19,7 +20,7 @@ from advertisement import Advertisement, unicast_address, udp_port, world_status
 from browser_patch import install
 from directory import REFRESH_SECONDS as HEARTBEAT_SECONDS, announce, base_url, endpoint, list_rooms
 from host_ui import HOST_REQUEST, HOST_STATUS, InGameHost
-from runtime import start_client, start_server
+from runtime import start_client, start_server, write_atomic
 from tunnel import PORTS, RelayAccess, identifier, relay_program, secret, start
 
 
@@ -30,13 +31,7 @@ REFRESH_CHECK_SECONDS = 0.2
 MAX_WORLDS = 32
 
 
-def write_atomic(target, contents):
-    temporary = target.with_suffix('.tmp')
-    temporary.write_bytes(contents)
-    temporary.replace(target)
-
-
-def stage(source, player):
+def stage(source, player, *, copy_assets=False):
     if source.is_relative_to(player) or player.is_relative_to(source):
         raise ValueError('Choose an Azoptaos installation outside this launcher’s player folder.')
     if not (source / 'media').is_dir():
@@ -44,7 +39,10 @@ def stage(source, player):
 
     client = install((source / 'Azoptaos.exe').read_bytes())
     game = player / 'game'
-    for path in (game / 'screenshots', *(player / name for name in ('home', 'cache', 'config', 'data'))):
+    folders = [game / 'screenshots']
+    if not copy_assets:
+        folders.extend(player / name for name in ('home', 'cache', 'config', 'data'))
+    for path in folders:
         path.mkdir(parents=True, exist_ok=True)
 
     excluded = {'azoptaos.exe', 'azoptaos.tmp', 'ogre.cfg', 'ogre.log', 'screenshots',
@@ -56,7 +54,15 @@ def stage(source, player):
         target = game / asset.name
         if target.exists() or target.is_symlink():
             continue
-        if asset.is_file() and asset.suffix.lower() in {'.cfg', '.dat', '.campaign', '.txt'}:
+        if copy_assets:
+            with TemporaryDirectory(dir=game) as temporary:
+                staged = Path(temporary) / asset.name
+                if asset.is_dir():
+                    shutil.copytree(asset, staged)
+                else:
+                    shutil.copyfile(asset, staged)
+                staged.rename(target)
+        elif asset.is_file() and asset.suffix.lower() in {'.cfg', '.dat', '.campaign', '.txt'}:
             shutil.copyfile(asset, target)
         else:
             target.symlink_to(asset, target_is_directory=asset.is_dir())
@@ -114,7 +120,7 @@ def play(runtime, source, proton, url, *, bundle=None):
             url = base_url(json.loads(listing.read_text(encoding='utf-8'))['directory'])
         except (OSError, KeyError, TypeError, ValueError, AttributeError) as error:
             print(f'Could not read the hosting directory: {error}', file=sys.stderr, flush=True)
-    game = stage(source, player)
+    game = stage(source, player, copy_assets=proton is None)
     with ExitStack() as stack:
         stack.enter_context(InGameHost(bundle, runtime.parent / 'host', game, host))
         client = start_client(stack, proton, player)

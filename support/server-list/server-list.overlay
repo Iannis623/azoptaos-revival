@@ -1,0 +1,1001 @@
+Azoptaos/ServerList
+{
+zorder 494
+container BorderPanel(ServerList/Surface)
+{
+left 0.085
+top 0.100
+width 0.830
+height 0.800
+material GUIMat/StatsBlockCenter
+border_size 0.005 0.005 0.006665 0.006665
+border_material GUIMat/StatsBlockBorder
+border_topleft_uv 0.0000 1.0000 0.1914 0.7969
+border_top_uv 0.1914 1.0000 0.8086 0.7969
+border_topright_uv 0.8086 1.0000 1.0000 0.7969
+border_left_uv 0.0000 0.7969 0.1914 0.2148
+border_right_uv 0.8086 0.7969 1.0000 0.2148
+border_bottomleft_uv 0.0000 0.2148 0.1914 0.0000
+border_bottom_uv 0.1914 0.2148 0.8086 0.0000
+border_bottomright_uv 0.8086 0.2148 1.0000 0.0000
+element TextArea(ServerList/Title)
+{
+left 0.415
+top 0.031
+width 0.400
+height 0.056
+font_name TempusSans
+char_height 0.048
+colour_top 0.68 1 1
+colour_bottom 0.12 0.88 0.92
+alignment center
+caption Select Server
+}
+container Panel(ServerList/Refresh)
+{
+left 0.631
+top 0.024
+width 0.168
+height 0.054
+material GUIMat/ButtonUp
+element TextArea(ServerList/RefreshText)
+{
+left 0.084
+top 0.012
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Refresh
+}
+
+}
+container BorderPanel(ServerList/Search)
+{
+left 0.031
+top 0.100
+width 0.393
+height 0.058
+material GUIMat/StatsBlockCenter
+border_size 0.0025 0.0025 0.0033 0.0033
+border_material GUIMat/StatsBlockBorder
+border_topleft_uv 0.0000 1.0000 0.1914 0.7969
+border_top_uv 0.1914 1.0000 0.8086 0.7969
+border_topright_uv 0.8086 1.0000 1.0000 0.7969
+border_left_uv 0.0000 0.7969 0.1914 0.2148
+border_right_uv 0.8086 0.7969 1.0000 0.2148
+border_bottomleft_uv 0.0000 0.2148 0.1914 0.0000
+border_bottom_uv 0.1914 0.2148 0.8086 0.0000
+border_bottomright_uv 0.8086 0.2148 1.0000 0.0000
+element TextArea(ServerList/SearchText)
+{
+left 0.014
+top 0.015
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment left
+caption Search by name
+}
+
+}
+container Panel(ServerList/Population)
+{
+left 0.439
+top 0.100
+width 0.164
+height 0.058
+material GUIMat/ButtonUp
+element TextArea(ServerList/PopulationText)
+{
+left 0.082
+top 0.014
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Players: Any
+}
+
+}
+container Panel(ServerList/Slots)
+{
+left 0.619
+top 0.100
+width 0.180
+height 0.058
+material GUIMat/ButtonUp
+element TextArea(ServerList/SlotsText)
+{
+left 0.090
+top 0.014
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Slots: Any
+}
+
+}
+container Panel(ServerList/Back)
+{
+left 0.031
+top 0.690
+width 0.106
+height 0.057
+material GUIMat/ButtonUp
+element TextArea(ServerList/BackText)
+{
+left 0.053
+top 0.014
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Back
+}
+
+}
+container Panel(ServerList/Direct)
+{
+left 0.151
+top 0.690
+width 0.157
+height 0.057
+material GUIMat/ButtonUp
+element TextArea(ServerList/DirectText)
+{
+left 0.078
+top 0.014
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Direct Join
+}
+
+}
+container Panel(ServerList/Hosting)
+{
+left 0.322
+top 0.690
+width 0.140
+height 0.057
+material GUIMat/ButtonUp
+element TextArea(ServerList/HostingText)
+{
+left 0.070
+top 0.014
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Host Server
+}
+
+}
+container Panel(ServerList/Previous)
+{
+left 0.475
+top 0.690
+width 0.099
+height 0.057
+material GUIMat/ButtonUp
+element TextArea(ServerList/PreviousText)
+{
+left 0.049
+top 0.014
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Previous
+}
+
+}
+container Panel(ServerList/Next)
+{
+left 0.698
+top 0.690
+width 0.101
+height 0.057
+material GUIMat/ButtonUp
+element TextArea(ServerList/NextText)
+{
+left 0.050
+top 0.014
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Next
+}
+
+}
+element TextArea(ServerList/Page)
+{
+left 0.635
+top 0.705
+width 0.400
+height 0.032
+font_name Tahoma
+char_height 0.024
+colour_top 0.74 0.95 0.98
+colour_bottom 0.62 0.88 0.94
+alignment center
+}
+element TextArea(ServerList/NameHead)
+{
+left 0.048
+top 0.180
+width 0.400
+height 0.032
+font_name Tahoma
+char_height 0.024
+colour_top 0.74 0.95 0.98
+colour_bottom 0.62 0.88 0.94
+alignment left
+caption Server
+}
+element TextArea(ServerList/PlayersHead)
+{
+left 0.486
+top 0.180
+width 0.400
+height 0.032
+font_name Tahoma
+char_height 0.024
+colour_top 0.74 0.95 0.98
+colour_bottom 0.62 0.88 0.94
+alignment center
+caption Players
+}
+element TextArea(ServerList/PingHead)
+{
+left 0.600
+top 0.180
+width 0.400
+height 0.032
+font_name Tahoma
+char_height 0.024
+colour_top 0.74 0.95 0.98
+colour_bottom 0.62 0.88 0.94
+alignment center
+caption Ping
+}
+container Panel(ServerList/Row0)
+{
+left 0.031
+top 0.216
+width 0.768
+height 0.065
+material GUIMat/StatsBlockCenter
+element TextArea(ServerList/Name0)
+{
+left 0.017
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment left
+}
+element TextArea(ServerList/Players0)
+{
+left 0.455
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment center
+}
+element TextArea(ServerList/Ping0)
+{
+left 0.569
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment center
+}
+container Panel(ServerList/Join0)
+{
+left 0.658
+top 0.008
+width 0.098
+height 0.049
+material GUIMat/ButtonUp
+element TextArea(ServerList/Join0Text)
+{
+left 0.049
+top 0.010
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Join
+}
+
+}
+
+}
+container Panel(ServerList/Row1)
+{
+left 0.031
+top 0.288
+width 0.768
+height 0.065
+material GUIMat/StatsBlockCenter
+element TextArea(ServerList/Name1)
+{
+left 0.017
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment left
+}
+element TextArea(ServerList/Players1)
+{
+left 0.455
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment center
+}
+element TextArea(ServerList/Ping1)
+{
+left 0.569
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment center
+}
+container Panel(ServerList/Join1)
+{
+left 0.658
+top 0.008
+width 0.098
+height 0.049
+material GUIMat/ButtonUp
+element TextArea(ServerList/Join1Text)
+{
+left 0.049
+top 0.010
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Join
+}
+
+}
+
+}
+container Panel(ServerList/Row2)
+{
+left 0.031
+top 0.360
+width 0.768
+height 0.065
+material GUIMat/StatsBlockCenter
+element TextArea(ServerList/Name2)
+{
+left 0.017
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment left
+}
+element TextArea(ServerList/Players2)
+{
+left 0.455
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment center
+}
+element TextArea(ServerList/Ping2)
+{
+left 0.569
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment center
+}
+container Panel(ServerList/Join2)
+{
+left 0.658
+top 0.008
+width 0.098
+height 0.049
+material GUIMat/ButtonUp
+element TextArea(ServerList/Join2Text)
+{
+left 0.049
+top 0.010
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Join
+}
+
+}
+
+}
+container Panel(ServerList/Row3)
+{
+left 0.031
+top 0.432
+width 0.768
+height 0.065
+material GUIMat/StatsBlockCenter
+element TextArea(ServerList/Name3)
+{
+left 0.017
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment left
+}
+element TextArea(ServerList/Players3)
+{
+left 0.455
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment center
+}
+element TextArea(ServerList/Ping3)
+{
+left 0.569
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment center
+}
+container Panel(ServerList/Join3)
+{
+left 0.658
+top 0.008
+width 0.098
+height 0.049
+material GUIMat/ButtonUp
+element TextArea(ServerList/Join3Text)
+{
+left 0.049
+top 0.010
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Join
+}
+
+}
+
+}
+container Panel(ServerList/Row4)
+{
+left 0.031
+top 0.504
+width 0.768
+height 0.065
+material GUIMat/StatsBlockCenter
+element TextArea(ServerList/Name4)
+{
+left 0.017
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment left
+}
+element TextArea(ServerList/Players4)
+{
+left 0.455
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment center
+}
+element TextArea(ServerList/Ping4)
+{
+left 0.569
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment center
+}
+container Panel(ServerList/Join4)
+{
+left 0.658
+top 0.008
+width 0.098
+height 0.049
+material GUIMat/ButtonUp
+element TextArea(ServerList/Join4Text)
+{
+left 0.049
+top 0.010
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Join
+}
+
+}
+
+}
+container Panel(ServerList/Row5)
+{
+left 0.031
+top 0.576
+width 0.768
+height 0.065
+material GUIMat/StatsBlockCenter
+element TextArea(ServerList/Name5)
+{
+left 0.017
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment left
+}
+element TextArea(ServerList/Players5)
+{
+left 0.455
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment center
+}
+element TextArea(ServerList/Ping5)
+{
+left 0.569
+top 0.018
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment center
+}
+container Panel(ServerList/Join5)
+{
+left 0.658
+top 0.008
+width 0.098
+height 0.049
+material GUIMat/ButtonUp
+element TextArea(ServerList/Join5Text)
+{
+left 0.049
+top 0.010
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Join
+}
+
+}
+
+}
+
+}
+container BorderPanel(ServerList/HostSurface)
+{
+left 0.085
+top 0.100
+width 0.830
+height 0.800
+material GUIMat/StatsBlockCenter
+border_size 0.005 0.005 0.006665 0.006665
+border_material GUIMat/StatsBlockBorder
+border_topleft_uv 0.0000 1.0000 0.1914 0.7969
+border_top_uv 0.1914 1.0000 0.8086 0.7969
+border_topright_uv 0.8086 1.0000 1.0000 0.7969
+border_left_uv 0.0000 0.7969 0.1914 0.2148
+border_right_uv 0.8086 0.7969 1.0000 0.2148
+border_bottomleft_uv 0.0000 0.2148 0.1914 0.0000
+border_bottom_uv 0.1914 0.2148 0.8086 0.0000
+border_bottomright_uv 0.8086 0.2148 1.0000 0.0000
+element TextArea(ServerList/HostTitle)
+{
+left 0.415
+top 0.031
+width 0.400
+height 0.056
+font_name TempusSans
+char_height 0.048
+colour_top 0.68 1 1
+colour_bottom 0.12 0.88 0.92
+alignment center
+caption Host Server
+}
+element TextArea(ServerList/HostNameLabel)
+{
+left 0.032
+top 0.090
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.74 0.95 0.98
+colour_bottom 0.62 0.88 0.94
+alignment left
+caption World name
+}
+element TextArea(ServerList/HostBindLabel)
+{
+left 0.427
+top 0.090
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.74 0.95 0.98
+colour_bottom 0.62 0.88 0.94
+alignment left
+caption Local IPv4
+}
+element TextArea(ServerList/HostPublicLabel)
+{
+left 0.032
+top 0.223
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.74 0.95 0.98
+colour_bottom 0.62 0.88 0.94
+alignment left
+caption Public IPv4
+}
+element TextArea(ServerList/HostPublishNote)
+{
+left 0.427
+top 0.332
+width 0.400
+height 0.029
+font_name Tahoma
+char_height 0.021
+colour_top 0.74 0.95 0.98
+colour_bottom 0.62 0.88 0.94
+alignment left
+caption Uses the directory if a host listing is installed.
+}
+container BorderPanel(ServerList/HostName)
+{
+left 0.031
+top 0.125
+width 0.370
+height 0.060
+material GUIMat/StatsBlockCenter
+border_size 0.0025 0.0025 0.0033 0.0033
+border_material GUIMat/StatsBlockBorder
+border_topleft_uv 0.0000 1.0000 0.1914 0.7969
+border_top_uv 0.1914 1.0000 0.8086 0.7969
+border_topright_uv 0.8086 1.0000 1.0000 0.7969
+border_left_uv 0.0000 0.7969 0.1914 0.2148
+border_right_uv 0.8086 0.7969 1.0000 0.2148
+border_bottomleft_uv 0.0000 0.2148 0.1914 0.0000
+border_bottom_uv 0.1914 0.2148 0.8086 0.0000
+border_bottomright_uv 0.8086 0.2148 1.0000 0.0000
+element TextArea(ServerList/HostNameText)
+{
+left 0.014
+top 0.016
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment left
+caption My World
+}
+
+}
+container BorderPanel(ServerList/HostBind)
+{
+left 0.426
+top 0.125
+width 0.373
+height 0.060
+material GUIMat/StatsBlockCenter
+border_size 0.0025 0.0025 0.0033 0.0033
+border_material GUIMat/StatsBlockBorder
+border_topleft_uv 0.0000 1.0000 0.1914 0.7969
+border_top_uv 0.1914 1.0000 0.8086 0.7969
+border_topright_uv 0.8086 1.0000 1.0000 0.7969
+border_left_uv 0.0000 0.7969 0.1914 0.2148
+border_right_uv 0.8086 0.7969 1.0000 0.2148
+border_bottomleft_uv 0.0000 0.2148 0.1914 0.0000
+border_bottom_uv 0.1914 0.2148 0.8086 0.0000
+border_bottomright_uv 0.8086 0.2148 1.0000 0.0000
+element TextArea(ServerList/HostBindText)
+{
+left 0.014
+top 0.016
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment left
+caption 127.0.0.1 (this PC)
+}
+
+}
+container BorderPanel(ServerList/HostPublic)
+{
+left 0.031
+top 0.258
+width 0.370
+height 0.060
+material GUIMat/StatsBlockCenter
+border_size 0.0025 0.0025 0.0033 0.0033
+border_material GUIMat/StatsBlockBorder
+border_topleft_uv 0.0000 1.0000 0.1914 0.7969
+border_top_uv 0.1914 1.0000 0.8086 0.7969
+border_topright_uv 0.8086 1.0000 1.0000 0.7969
+border_left_uv 0.0000 0.7969 0.1914 0.2148
+border_right_uv 0.8086 0.7969 1.0000 0.2148
+border_bottomleft_uv 0.0000 0.2148 0.1914 0.0000
+border_bottom_uv 0.1914 0.2148 0.8086 0.0000
+border_bottomright_uv 0.8086 0.2148 1.0000 0.0000
+element TextArea(ServerList/HostPublicText)
+{
+left 0.014
+top 0.016
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment left
+caption Use the local or listed address
+}
+
+}
+container Panel(ServerList/HostPublish)
+{
+left 0.426
+top 0.258
+width 0.373
+height 0.060
+material GUIMat/ButtonUp
+element TextArea(ServerList/HostPublishText)
+{
+left 0.186
+top 0.015
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Publish: Off
+}
+
+}
+container Panel(ServerList/HostBack)
+{
+left 0.031
+top 0.690
+width 0.106
+height 0.057
+material GUIMat/ButtonUp
+element TextArea(ServerList/HostBackText)
+{
+left 0.053
+top 0.014
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Back
+}
+
+}
+container Panel(ServerList/HostStart)
+{
+left 0.483
+top 0.690
+width 0.154
+height 0.057
+material GUIMat/ButtonUp
+element TextArea(ServerList/HostStartText)
+{
+left 0.077
+top 0.014
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Start Server
+}
+
+}
+container Panel(ServerList/HostJoin)
+{
+left 0.652
+top 0.690
+width 0.147
+height 0.057
+material GUIMat/ButtonUp
+element TextArea(ServerList/HostJoinText)
+{
+left 0.073
+top 0.014
+width 0.400
+height 0.037
+font_name TahomaBold
+char_height 0.029
+colour_top 0.69 1 1
+colour_bottom 0.13 0.90 0.96
+alignment center
+caption Join Server
+}
+
+}
+element TextArea(ServerList/HostStatus)
+{
+left 0.032
+top 0.432
+width 0.400
+height 0.040
+font_name Tahoma
+char_height 0.032
+colour_top 0.92 1 1
+colour_bottom 0.74 0.96 1
+alignment left
+}
+element TextArea(ServerList/HostLocal)
+{
+left 0.032
+top 0.489
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.74 0.95 0.98
+colour_bottom 0.62 0.88 0.94
+alignment left
+}
+element TextArea(ServerList/HostShare)
+{
+left 0.032
+top 0.539
+width 0.400
+height 0.035
+font_name Tahoma
+char_height 0.027
+colour_top 0.74 0.95 0.98
+colour_bottom 0.62 0.88 0.94
+alignment left
+}
+
+}
+}

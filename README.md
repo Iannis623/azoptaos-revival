@@ -1,6 +1,6 @@
 # Azoptaos Revival
 
-**[Download the full game ZIP](https://github.com/Iannis623/azoptaos-revival/releases/download/v0.1.0-playtest/Azoptaos.Multiplayer.-.Classic.Interface.zip)** · **[Download the Windows launcher ZIP](https://github.com/Iannis623/azoptaos-revival/releases/download/v0.1.0-playtest/Azoptaos-Revival-Windows-Launcher.zip)** · [Release notes](https://github.com/Iannis623/azoptaos-revival/releases/tag/v0.1.0-playtest)
+**[Download the full game ZIP](https://github.com/Iannis623/azoptaos-revival/releases/download/v0.1.0-playtest/Azoptaos.Multiplayer.-.Classic.Interface.zip)** · **[Download the Windows launcher ZIP (play and host)](https://github.com/Iannis623/azoptaos-revival/releases/download/v0.1.0-playtest/Azoptaos-Revival-Windows-Host-Launcher.zip)** · [Release notes](https://github.com/Iannis623/azoptaos-revival/releases/tag/v0.1.0-playtest)
 
 An unofficial community revival of **Azoptaos 1.6** with player-hosted worlds, an in-game server browser, and Direct Join.
 
@@ -16,7 +16,9 @@ An unofficial community revival of **Azoptaos 1.6** with player-hosted worlds, a
 3. Double-click **Play Azoptaos on Windows.cmd**. The first launch prepares a separate game copy and uses the included Python runtime.
 4. Open **Play! → Direct Join** and enter the host’s IPv4 address, login UDP port `40010`, and world UDP port `40000`. To browse published worlds, put your shared directory URL in `directory.url` next to the launcher.
 
-Windows clients can join Linux hosts. **Host Server** requires the Linux launcher.
+To host on Windows, open **Play! → Host Server** and choose **Start Server**. For LAN play, enter your Windows PC’s LAN IPv4 under **Local IPv4**. Windows and Linux players can join the same world using **Direct Join** with that address and UDP ports `40010` and `40000`. See [Host and join](#host-and-join) for internet play.
+
+If you already installed the client-only Windows launcher, extract the new launcher ZIP over the same game folder.
 
 ## Play on Linux
 

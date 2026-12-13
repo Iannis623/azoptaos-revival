@@ -22,3 +22,7 @@ __pycache__/
 *.dll
 *.azop
 *.zip
+
+/public-directory/.openai/
+/public-directory/dist/
+!/public-directory/package.json

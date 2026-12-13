@@ -1,11 +1,10 @@
 """Pass commands and status between the native Play screen and its launcher."""
 
-import os
 import struct
 import sys
 from threading import Event, Lock, Thread
 
-from runtime import write_atomic
+from runtime import process_lock, write_atomic
 from tunnel import PORTS
 
 
@@ -17,10 +16,11 @@ IDLE, STARTING, RUNNING, STOPPING, ERROR = range(5)
 
 
 class InGameHost:
-    def __init__(self, bundle, runtime, game, run_host):
+    def __init__(self, bundle, runtime, game, run_host, *, shared=False):
         self.bundle = bundle
         self.runtime = runtime
         self.run_host = run_host
+        self.shared = shared
         self.request = game / HOST_REQUEST
         self.status = game / HOST_STATUS
         self.exit = Event()
@@ -31,10 +31,7 @@ class InGameHost:
 
     def __enter__(self):
         self.request.unlink(missing_ok=True)
-        if os.name == 'nt':
-            self.report(ERROR, 'Hosting is available through the Linux launcher.')
-        else:
-            self.report(IDLE, 'Server is stopped')
+        self.report(IDLE, 'Server is stopped')
         self.watcher.start()
         return self
 
@@ -61,13 +58,13 @@ class InGameHost:
             while not self.exit.wait(0.15):
                 try:
                     data = self.request.read_bytes()
-                except FileNotFoundError:
-                    continue
-                if len(data) < REQUEST.size:
+                    if len(data) < REQUEST.size:
+                        continue
+                    self.request.unlink()
+                except (FileNotFoundError, PermissionError):
                     continue
                 if len(data) == REQUEST.size:
                     self.dispatch(*REQUEST.unpack(data))
-                self.request.unlink(missing_ok=True)
         finally:
             self.stop.set()
             if self.worker:
@@ -77,15 +74,13 @@ class InGameHost:
         running = self.worker is not None and self.worker.is_alive()
         if command == 2 and running:
             self.report(STOPPING, 'Stopping server...')
-        if command == 1 and not running and os.name != 'nt':
+        if command == 1 and not running:
             self.stop.clear()
             self.report(STARTING, 'Starting server...')
             self.worker = Thread(target=self.start, args=(publish, name, bind, public))
             self.worker.start()
 
     def start(self, publish, name, bind, public):
-        import fcntl
-
         def decode(field):
             return field.split(b'\0', 1)[0].decode('ascii').strip()
 
@@ -99,6 +94,9 @@ class InGameHost:
                 options += ['--listing', str(listing)]
                 if relay.is_file():
                     options += ['--relay-access', str(relay)]
+            elif publish and self.shared:
+                options.append('--publish')
+                name = name or 'My World'
             else:
                 bind = bind or public or '127.0.0.1'
                 public = public or bind
@@ -108,11 +106,7 @@ class InGameHost:
                     options.append(f'{flag}={value}')
 
             self.runtime.mkdir(parents=True, exist_ok=True)
-            with (self.runtime / 'process.lock').open('a') as lock:
-                try:
-                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except BlockingIOError as error:
-                    raise ValueError('Another server is already open for this copy.') from error
+            with process_lock(self.runtime / 'process.lock', 'Another server is already open for this copy.'):
                 self.run_host(self.bundle, self.runtime, options, stop=self.stop,
                               on_ready=lambda *values: self.report(RUNNING, *values))
         except (OSError, KeyError, TypeError, ValueError, SystemExit) as error:

@@ -1,7 +1,26 @@
+from contextlib import contextmanager
 import os
 import string
 import subprocess
 import time
+
+
+@contextmanager
+def process_lock(path, busy_message):
+    with path.open('a+b') as lock:
+        try:
+            if os.name == 'nt':
+                import msvcrt
+
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            raise ValueError(busy_message) from error
+        yield
 
 
 def write_atomic(target, contents):
@@ -32,6 +51,13 @@ def wait_for(process, log, message, stop):
 
 
 def stop_server(process):
+    if process.stdin is not None:
+        process.stdin.close()
+        try:
+            process.wait(timeout=4)
+            return
+        except subprocess.TimeoutExpired:
+            pass
     if process.poll() is None:
         process.terminate()
         try:
@@ -41,17 +67,28 @@ def stop_server(process):
             process.wait()
 
 
+def server_executable(bundle, name):
+    if os.name == 'nt':
+        return bundle / 'windows' / 'server' / (name + '.exe')
+    return bundle / 'server' / name
+
+
 def start_server(stack, bundle, state, address, name, ready, advertisement='', publish_population=False, *, stop):
     data = state / 'server-data'
     for letter in '0' + string.ascii_uppercase:
         (data / 'Data' / letter).mkdir(parents=True, exist_ok=True)
     log = state / (name + '.log')
     output = stack.enter_context(log.open('w'))
-    process = subprocess.Popen(['stdbuf', '-oL', str(bundle / 'server' / name)], cwd=data,
-                               env={**os.environ, 'KITO_HOST_ADDRESS': address,
+    executable = str(server_executable(bundle, name))
+    windows = os.name == 'nt'
+    command = [executable] if windows else ['stdbuf', '-oL', executable]
+    process = subprocess.Popen(command, cwd=data,
+                               env={**os.environ, 'KITO_HOST_ADDRESS': address, 'KITO_MANAGED': '1',
                                     'KITO_PUBLIC_LISTING': advertisement,
                                     'KITO_PUBLISH_POPULATION': '1' if publish_population else ''},
-                               stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT)
+                               stdin=subprocess.PIPE if windows else subprocess.DEVNULL,
+                               stdout=output, stderr=subprocess.STDOUT,
+                               creationflags=subprocess.CREATE_NO_WINDOW if windows else 0)
     stack.callback(stop_server, process)
     wait_for(process, log, ready, stop)
     return process

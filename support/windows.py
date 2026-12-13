@@ -1,6 +1,5 @@
 """Launch the multiplayer client with the portable Windows runtime."""
 
-import msvcrt
 import os
 from pathlib import Path
 import sys
@@ -9,6 +8,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from launch import play
+from runtime import process_lock
 
 
 def main():
@@ -24,11 +24,7 @@ def main():
     if not url and url_file.is_file():
         url = url_file.read_text(encoding='utf-8-sig').strip()
 
-    with (client / 'process.lock').open('a+b') as lock:
-        try:
-            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-        except OSError as error:
-            raise ValueError('Azoptaos is already running from this folder.') from error
+    with process_lock(client / 'process.lock', 'Azoptaos is already running from this folder.'):
         if not (client / 'player/game/media').is_dir():
             print('Preparing a separate game copy. This can take a moment.', flush=True)
         status = play(client, game, None, url, bundle=bundle)

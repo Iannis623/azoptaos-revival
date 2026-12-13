@@ -114,12 +114,12 @@ def hosting_panel():
     body += label('HostNameLabel', 32, 90, 'World name', tone='muted')
     body += label('HostBindLabel', 427, 90, 'Local IPv4', tone='muted')
     body += label('HostPublicLabel', 32, 223, 'Public IPv4', tone='muted')
-    body += label('HostPublishNote', 427, 332, 'Uses the directory if a host listing is installed.',
+    body += label('HostPublishNote', 427, 332, 'On lists your IP. Blank fields auto-detect.',
                   size=21, tone='muted')
     options = {
         'HostName': 'My World',
-        'HostBind': '127.0.0.1 (this PC)',
-        'HostPublic': 'Use the local or listed address',
+        'HostBind': 'Auto / this PC if private',
+        'HostPublic': 'Auto when published',
         'HostPublish': 'Publish: Off',
         'HostBack': 'Back',
         'HostStart': 'Start Server',

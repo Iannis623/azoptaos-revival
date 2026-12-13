@@ -75,8 +75,8 @@ static void draw(void)
 {
     unsigned state = host->status.state;
     field_caption(NAME, host->request.name, "My World");
-    field_caption(BIND, host->request.bind, "127.0.0.1 (this PC)");
-    field_caption(PUBLIC, host->request.public_ip, "Use the local or listed address");
+    field_caption(BIND, host->request.bind, "Auto / this PC if private");
+    field_caption(PUBLIC, host->request.public_ip, "Auto when published");
     caption(host->publish_text, host->request.publish ? "Publish: On" : "Publish: Off");
     visible(host->start_button, state != STARTING && state != STOPPING);
     visible(host->join_button, state == RUNNING);

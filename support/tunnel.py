@@ -21,6 +21,8 @@ TOKEN = re.compile(r'[A-Za-z0-9_-]{43}')
 
 
 def relay_program(bundle, name):
+    if os.name == 'nt':
+        name += '.exe'
     local = bundle / 'relay' / name
     if local.is_file() and os.access(local, os.X_OK):
         return local

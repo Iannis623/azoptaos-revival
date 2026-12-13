@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the native browser hook and Linux servers for Azoptaos Revival."""
+"""Build the native browser hook and multiplayer servers for Azoptaos Revival."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -90,7 +90,7 @@ def configure_server(source, game):
     config.write_bytes(updated)
 
 
-def build_server(build, kito, game, jobs):
+def build_server(build, kito, game, jobs, *, windows=False):
     check_revision(kito)
     source = build / 'source'
     source.mkdir()
@@ -98,10 +98,20 @@ def build_server(build, kito, game, jobs):
         shutil.copytree(kito / relative, source / relative)
     with (ROOT / 'server/kito.patch').open('rb') as patch:
         run('patch', '--batch', '-p1', '-d', source, stdin=patch)
+    if windows:
+        # KITO uses a mix of CRLF and LF. Normalize the temporary Windows build tree.
+        for pattern in ('*.cpp', '*.h'):
+            for path in source.rglob(pattern):
+                path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n'))
+        with (ROOT / 'server/windows.patch').open('rb') as patch:
+            run('patch', '--batch', '--fuzz=0', '-p1', '-d', source, stdin=patch)
     configure_server(source, game)
 
     raknet = source / 'deps/RakNet-3.25/Source'
-    compiler = tool('CXX', 'g++')
+    compiler = tool('MINGW_CXX', 'x86_64-w64-mingw32-g++-posix') if windows else tool('CXX', 'g++')
+    archiver = tool('MINGW_AR', 'x86_64-w64-mingw32-ar') if windows else tool('AR', 'ar')
+    suffix = '.exe' if windows else ''
+    link_options = ('-static', '-lws2_32', '-lwinmm', '-liphlpapi') if windows else ()
     common = (compiler, '-std=gnu++11', '-O1', '-fpermissive', '-pthread',
               '-I', raknet, '-I', source / 'config', '-I', source / 'src/client/include')
 
@@ -113,19 +123,20 @@ def build_server(build, kito, game, jobs):
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         objects = list(pool.map(compile_raknet, sorted(raknet.glob('*.cpp'))))
     library = build / 'libraknet.a'
-    run(tool('AR', 'ar'), 'rcs', library, *objects)
+    run(archiver, 'rcs', library, *objects)
     for name in SERVER_NAMES:
         directory = source / 'src/server' / name
-        output = build / name
-        run(*common, '-w', '-I', directory, directory / f'{name}.cpp', library, '-o', output)
+        output = build / (name + suffix)
+        run(*common, '-w', '-I', directory, directory / f'{name}.cpp', library, *link_options, '-o', output)
     for name in SERVER_NAMES:
-        (build / name).replace(ROOT / 'server' / name)
-        print(f'Built server/{name}.', flush=True)
+        binary = name + suffix
+        (build / binary).replace(ROOT / 'server' / binary)
+        print(f'Built server/{binary}.', flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('target', choices=('client', 'server', 'all'))
+    parser.add_argument('target', choices=('client', 'server', 'server-windows', 'all'))
     parser.add_argument('--game-dir', type=Path,
                         default=Path(os.environ.get('AZOPTAOS_GAME_DIR') or ROOT / 'game'))
     parser.add_argument('--kito-dir', type=Path, help='use a local checkout of the pinned KITO revision')
@@ -140,8 +151,9 @@ def main():
         build = Path(folder)
         if args.target in ('client', 'all'):
             build_client(build)
-        if args.target in ('server', 'all'):
-            build_server(build, args.kito_dir or checkout_kito(), args.game_dir, args.jobs)
+        if args.target != 'client':
+            build_server(build, args.kito_dir or checkout_kito(), args.game_dir, args.jobs,
+                         windows=args.target == 'server-windows')
 
 
 if __name__ == '__main__':

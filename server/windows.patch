@@ -1,0 +1,138 @@
+--- a/src/server/LoginServer/LoginServer.cpp
++++ b/src/server/LoginServer/LoginServer.cpp
+@@ -65,10 +65,11 @@
+ {
+ 	bool inited = false;
+-	while (!inited)
++	while (alive && !inited)
+ 	{
+ 		inited = initialize();
+ 		if (!inited)RakSleep(5000);
+ 	}
+-	runLoop();
++	if (inited)
++		runLoop();
+ 	shutdown();
+ }
+@@ -2216,7 +2217,17 @@
+ int main(void)
+ {
++	std::setvbuf(stdout, NULL, _IONBF, 0);
+ 	ServerManager mServerMgr;
+ 
+ 	std::thread loginServerThread(&ServerManager::startThread, &mServerMgr);
++
++	// The launcher closes this pipe to stop the server, including on launcher exit.
++	if (std::getenv("KITO_MANAGED"))
++	{
++		while (std::getchar() != EOF) {}
++		mServerMgr.quit();
++		loginServerThread.join();
++		return 0;
++	}
+ 
+ 	bool wekilled = false;
+@@ -2247,5 +2258,7 @@
+ 				printf("Enter IP to ban.  You can use * as a wildcard\n");
+ 				char input[512] = "";
+-				gets_s(input);
++				if (!std::fgets(input, sizeof(input), stdin))
++					continue;
++				input[std::strcspn(input, "\r\n")] = '\0';
+ 				mServerMgr.addToBanList(input);
+ 				
+--- a/src/server/LoginServer/LoginServer.h
++++ b/src/server/LoginServer/LoginServer.h
+@@ -12,4 +12,5 @@
+ #include "StringCompressor.h"
+ #include <assert.h>
++#include <atomic>
+ #include <cstdio>
+ #include <cstring>
+@@ -72,5 +73,5 @@
+ {
+ protected:
+-	bool alive;
++	std::atomic<bool> alive;
+ 	SimpleMutex serversListMutex;
+ 	RakPeerInterface *server;
+--- a/src/server/GameServer/GameServer.cpp
++++ b/src/server/GameServer/GameServer.cpp
+@@ -101,10 +101,11 @@
+ {
+ 	bool inited = false;
+-	while (!inited)
++	while (alive && !inited)
+ 	{
+ 		inited = initialize();
+ 		if (!inited)RakSleep(5000);
+ 	}
+-	runLoop();
++	if (inited)
++		runLoop();
+ 	shutdown();
+ }
+@@ -2363,7 +2364,17 @@
+ int main(void)
+ {
++	std::setvbuf(stdout, NULL, _IONBF, 0);
+ 	ServerManager mServerMgr;
+ 
+ 	std::thread gameServerThread(&ServerManager::startThread, &mServerMgr);
++
++	// The launcher closes this pipe to stop the server, including on launcher exit.
++	if (std::getenv("KITO_MANAGED"))
++	{
++		while (std::getchar() != EOF) {}
++		mServerMgr.quit();
++		gameServerThread.join();
++		return 0;
++	}
+ 	
+ 	bool wekilled = false;
+--- a/src/server/GameServer/GameServer.h
++++ b/src/server/GameServer/GameServer.h
+@@ -10,4 +10,5 @@
+ #include "StringCompressor.h"
+ #include <assert.h>
++#include <atomic>
+ #include <stdio.h>
+ #ifdef __linux__
+@@ -78,5 +79,5 @@
+ {
+ protected:
+-	bool alive;
++	std::atomic<bool> alive;
+ 	RakPeerInterface *server;
+ 	bool clientIsMine[MAX_CLIENTS];
+--- a/deps/RakNet-3.25/Source/GetTime.cpp
++++ b/deps/RakNet-3.25/Source/GetTime.cpp
+@@ -20,6 +20,6 @@
+ #elif defined(_WIN32)
+ #include <windows.h>
+-DWORD mProcMask;
+-DWORD mSysMask;
++DWORD_PTR mProcMask;
++DWORD_PTR mSysMask;
+ HANDLE mThread;
+ static LARGE_INTEGER yo;
+@@ -71,9 +71,5 @@
+ 
+ 		// Get the current Affinity
+-#if _MSC_VER >= 1400 && defined (_M_X64)
+-		GetProcessAffinityMask(mProc, (PDWORD_PTR)&mProcMask, (PDWORD_PTR)&mSysMask);
+-#else
+ 		GetProcessAffinityMask(mProc, &mProcMask, &mSysMask);
+-#endif
+ 
+ 		mThread = GetCurrentThread();
+--- a/deps/RakNet-3.25/Source/ThreadPool.h
++++ b/deps/RakNet-3.25/Source/ThreadPool.h
+@@ -117,5 +117,6 @@
+ 	// It is valid to cancel input before it is processed.  To do so, lock the inputQueue with inputQueueMutex,
+ 	// Scan the list, and remove the item you don't want.
+-	SimpleMutex inputQueueMutex, outputQueueMutex, workingThreadCountMutex, runThreadsMutex;
++	SimpleMutex inputQueueMutex, outputQueueMutex, workingThreadCountMutex;
++	mutable SimpleMutex runThreadsMutex;
+ 
+ 	void* (*perThreadDataFactory)();
